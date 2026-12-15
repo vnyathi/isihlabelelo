@@ -145,6 +145,13 @@ main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
 .empty{color:var(--mute);padding:24px 4px}
 .src{color:var(--mute);font-size:13px;margin-top:20px}
 </style>
+<div id="scrim" hidden></div>
+<aside id="drawer" class="paper" aria-label="Contents" aria-hidden="true">
+ <div class="dh"><div><p class="dt" id="dt">U-Kristu Engomeni</p><p class="ds" id="ds">Okuqulathiweyo</p></div><button id="dclose" aria-label="Close contents">✕</button></div>
+ <input id="dq" type="search" placeholder="Search a word, title or number" autocomplete="off">
+ <ul id="dlist"></ul>
+ <div class="df"><button id="dhome">Contents page</button><button id="dcover">Cover</button></div>
+</aside>
 <main class="paper" id="page" hidden>
 <section id="home">
 <div class="vp"><div class="flow">
@@ -199,7 +206,7 @@ main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
 </style>
 <section id="hymn" hidden>
 <div class="tools">
-<button id="back" aria-label="Back to contents">←<span class="lg"> Contents</span></button>
+<button id="menu" aria-label="Open contents" aria-controls="drawer" aria-expanded="false">☰<span class="lg"> Contents</span></button>
 <span class="sp"></span>
 <button id="fav" aria-label="Add to favourites" aria-pressed="false">♡</button>
 <button id="sfb" title="Show tonic sol-fa">Sol-fa</button>
@@ -386,6 +393,23 @@ main::before{content:"";position:absolute;top:0;bottom:0;left:-14px;width:14px;z
 .alt{display:inline-block;margin:6px 0 0;font:600 14px Inter,sans-serif;color:var(--title);text-decoration:none;border-bottom:1px dotted currentColor}
 @media (orientation:landscape) and (max-height:600px){.shelf .book{width:min(220px,30vw,58svh)}#cover{flex-direction:column;gap:14px}.si{gap:30px}}
 .lid .logo{width:46cqw;height:auto;margin:2cqw 0 1cqw;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.85));pointer-events:none;-webkit-user-drag:none}
+#scrim{position:fixed;inset:0;background:rgba(10,4,6,.45);z-index:60;opacity:0;transition:opacity .3s}
+#scrim.on{opacity:1}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);z-index:61;display:flex;flex-direction:column;padding:14px 12px 10px 14px;box-shadow:6px 0 24px rgba(0,0,0,.45);transform:translateX(-105%);transition:transform .32s cubic-bezier(.3,.7,.3,1);visibility:hidden}
+#drawer.on{transform:none;visibility:visible}
+.dh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dt{margin:0;font:700 20px/1.15 "Crimson Pro",serif;color:var(--title)}
+.ds{margin:2px 0 0;font:600 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#dclose{border:1px solid var(--line);background:var(--card);border-radius:10px;width:38px;height:38px;font-size:16px;color:var(--ink);cursor:pointer}
+#dq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:15px Inter,sans-serif;background:light-dark(#fffaf0,#2a211d);color:var(--ink);margin-bottom:6px}
+#dlist{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#dlist a{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;align-items:baseline;padding:7px 4px;border-bottom:1px dotted var(--line);color:inherit;text-decoration:none}
+#dlist a.cur{background:rgba(167,137,76,.2);border-radius:6px}
+#dlist .n{text-align:right;font:600 16px "Crimson Pro",serif;color:var(--gold)}
+#dlist b{font:600 17px/1.2 "Crimson Pro",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#dlist .hf{color:#a3243a;font-size:.8em;margin-left:4px}
+.df{display:flex;gap:8px;padding-top:8px}
+.df button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
 </style>
 <script>
 {
@@ -1235,7 +1259,6 @@ document.querySelectorAll(".cvl").forEach(a=>{a.addEventListener("pointerdown",e
 $("lid").addEventListener("click",e=>{if(e.target.closest(".cvl")||$("cover").classList.contains("going"))return;const c=$("cover");c.classList.remove("nudge");void c.offsetWidth;c.classList.add("nudge")});
 $("close").onclick=()=>{location.hash=""};
 $("q").addEventListener("input",()=>{if(location.hash!=="#"+P()+"contents")location.hash=P()+"contents";list();layout($("home"))});
-$("back").onclick=()=>{location.hash=P()+"contents"};
 $("fav").onclick=()=>{if(cur<0)return;const k=BK().fav,n=String(H[cur].n),f=st[k].map(String);st[k]=f.includes(n)?f.filter(x=>x!==n):[...f,n];save();favSync()};
 $("tAll").onclick=()=>{st.tab="all";save();list();layout($("home"));$("home").querySelector(".vp").scrollTop=0};
 $("tFav").onclick=()=>{st.tab="fav";save();list();layout($("home"));$("home").querySelector(".vp").scrollTop=0};
@@ -1248,9 +1271,22 @@ window.addEventListener("hashchange",route);
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if($("page").hidden)return;fit();layout(vis(),true)},120)});
 document.fonts&&document.fonts.ready.then(()=>{if(!$("page").hidden){fit();layout(vis(),true)}});
 LAND.addEventListener&&LAND.addEventListener("change",()=>setTimeout(()=>{if($("page").hidden)return;fit();layout(vis(),true)},60));
-let tx=null,ty=0;
-$("page").addEventListener("touchstart",e=>{const t=e.touches[0],pre=e.target.closest&&e.target.closest("pre");tx=(e.touches.length>1||(pre&&pre.scrollWidth>pre.clientWidth+2))?null:t.clientX;ty=t.clientY},{passive:true});
-$("page").addEventListener("touchend",e=>{if(tx===null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)flip(dx<0?1:-1)},{passive:true});
+let tx=null,ty=0,edge=false;
+function dlist(){const q=norm($("dq").value.trim()),F=new Set(st[BK().fav].map(String)),c=cur>=0&&H[cur]?String(H[cur].n):"";
+  const rows=H.filter(h=>!q||[h.t,h.en,String(h.n),...h.v.flat(),...(h.c||[])].some(s=>norm(s||"").includes(q))).map(h=>`<li><a href="#${P()}hymn-${h.n}"${String(h.n)===c?' class="cur"':""}><span class="n">${h.n}</span><b>${esc(h.t)}${F.has(String(h.n))?'<span class="hf">♥</span>':""}</b></a></li>`);
+  $("dlist").innerHTML=rows.join("")||'<li style="padding:14px;color:var(--mute)">No hymn matches.</li>'}
+function openDrawer(){$("dt").textContent=BK().name;$("ds").textContent=BK().cth;$("dq").value="";dlist();const d=$("drawer"),s=$("scrim");s.hidden=false;requestAnimationFrame(()=>{s.classList.add("on");d.classList.add("on")});d.setAttribute("aria-hidden","false");$("menu").setAttribute("aria-expanded","true");
+  const c=$("dlist").querySelector(".cur");if(c){const l=$("dlist");l.scrollTop=c.offsetTop-l.offsetTop-l.clientHeight/2+20}}
+function closeDrawer(){const d=$("drawer"),s=$("scrim");d.classList.remove("on");s.classList.remove("on");d.setAttribute("aria-hidden","true");$("menu").setAttribute("aria-expanded","false");setTimeout(()=>{if(!d.classList.contains("on"))s.hidden=true},320)}
+$("menu").onclick=openDrawer;$("dclose").onclick=closeDrawer;$("scrim").onclick=closeDrawer;
+$("dq").addEventListener("input",()=>{dlist();$("dlist").scrollTop=0});
+$("dlist").addEventListener("click",e=>{if(e.target.closest("a"))closeDrawer()});
+$("dhome").onclick=()=>{closeDrawer();location.hash=P()+"contents"};
+$("dcover").onclick=()=>{closeDrawer();location.hash=""};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("drawer").classList.contains("on"))closeDrawer()});
+{let sx=null,sy=0;const d=$("drawer");d.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});d.addEventListener("touchend",e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(dx<-60&&Math.abs(dx)>Math.abs(dy)*1.5)closeDrawer()},{passive:true})}
+$("page").addEventListener("touchstart",e=>{const t=e.touches[0];edge=t.clientX<28&&cur>=0;const pre=e.target.closest&&e.target.closest("pre");tx=(e.touches.length>1||(pre&&pre.scrollWidth>pre.clientWidth+2))?null:t.clientX;ty=t.clientY},{passive:true});
+$("page").addEventListener("touchend",e=>{if(tx===null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;if(edge&&dx>40&&Math.abs(dx)>Math.abs(dy)){edge=false;openDrawer();return}edge=false;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)flip(dx<0?1:-1)},{passive:true});
 apply();route();
 }
 </script>
