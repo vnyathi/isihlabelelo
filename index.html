@@ -413,7 +413,9 @@ main::before{content:"";position:absolute;top:0;bottom:0;left:-14px;width:14px;z
 #cover.going .openb{opacity:0}
 #cover{gap:30px}
 .alt[hidden]{display:none}
-.alt{display:inline-block;margin:6px 0 0;font:600 14px Inter,sans-serif;color:var(--title);text-decoration:none;border-bottom:1px dotted currentColor}
+.head{position:relative}
+.alt{position:absolute;top:-2px;right:0;font:500 12px/1 Inter,sans-serif;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--card);opacity:.85}
+.alt:hover,.alt:focus-visible{opacity:1;color:var(--title)}
 @media (orientation:landscape) and (max-height:600px){.shelf .book{width:min(220px,30vw,58svh)}#cover{flex-direction:column;gap:14px}.si{gap:30px}}
 .lid .logo{width:46cqw;height:auto;margin:2cqw 0 1cqw;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.85));pointer-events:none;-webkit-user-drag:none}
 #scrim{position:fixed;inset:0;background:rgba(10,4,6,.45);z-index:60;opacity:0;transition:opacity .3s}
@@ -1165,8 +1167,8 @@ const ZD=[
 {n:300,t:"Mphumula Bakhatheleyo",v:[["Khon’ekhaya labangcwele, Bophuul’ abeNkosi;", "Bophumul’ abosizi, Bophumul’ abosizi, Bophumul’ abosizi,", "Waya khona uMsindisi Ufez’ ufiso lwam’", "Ngophumula nam.’"], ["Ungilungisele undlu, Eya kukuma phakade", "Ngoba ngiyohlala njalo. Kulelozwe elihle.", "Wophumul’ okhathele. Wophumul’ okhathele, Wophumul’", "okhathele, ngophumula nam’"], ["Ubuhlungu bungengene, Nosizi luyoxoshwa,", "Kepha ngoba naw’ umqhele Wokuphila laphaya!", "Zophumul’ intandane, Zophumul’ intandane, Zophumul’", "intandane, Ngophumula nam’."], ["Zindl’ amafa obukhosi Hubani ngoku nqoba", "Amasango ayovulwa Seningen’ ezulwini", "Bophumul’ abanqobi, Bophumul’ abanqobi, Bophumul’", "abanqobi, Ngophumula nam’."]],c:["Ngophesheya kweJordani, Ensimini yasEden’", "Ngasemthini wokuphila Ngophumula nam’."]}
 ];
 const ZH=ZD.map(z=>{const x=XH.find(h=>h.n===z.n);return x?{...z,sf:x.sf,sfn:x.sfn,sfk:x.sfk,key:x.key,tempo:x.tempo,by:x.by,en:x.en,refs:x.refs}:{...z,sf:[],sfn:"Sol-fa for this hymn is not in the isiXhosa book yet.",en:""}});
-const BOOKS={xh:{H:XH,P:"",fav:"fav",name:"U-Kristu Engomeni",cth:"Okuqulathiweyo",lang:"isiXhosa",cen:"Contents · hymns 1–352 · isiXhosa",src:"Words transcribed from photographs of <i>U-Kristu Engomeni</i> (pp. 7–349). Sol-fa is copied as printed, all four parts.",fT:"Ezithandwayo",other:"zu",read:"Funda ngesiZulu / isiNdebele · Read in isiZulu / isiNdebele"},
- zu:{H:ZH,P:"zu-",fav:"favz",name:"U-Kristu Esihlabelelweni",cth:"Okuqukethwe",lang:"isiZulu · isiNdebele",cen:"Contents · hymns 1–300 · isiZulu / isiNdebele",src:"Words from the <i>U-Kristu Esihlabelelweni</i> slides. Sol-fa, keys and SDAH numbers are shared with the matching isiXhosa hymn.",fT:"Ezithandwayo",other:"xh",read:"Funda ngesiXhosa · Read in isiXhosa"}};
+const BOOKS={xh:{H:XH,P:"",fav:"fav",name:"U-Kristu Engomeni",cth:"Okuqulathiweyo",lang:"isiXhosa",cen:"Contents · hymns 1–352 · isiXhosa",src:"Words transcribed from photographs of <i>U-Kristu Engomeni</i> (pp. 7–349). Sol-fa is copied as printed, all four parts.",fT:"Ezithandwayo",other:"zu",read:"ngesiZulu"},
+ zu:{H:ZH,P:"zu-",fav:"favz",name:"U-Kristu Esihlabelelweni",cth:"Okuqukethwe",lang:"isiZulu · isiNdebele",cen:"Contents · hymns 1–300 · isiZulu / isiNdebele",src:"Words from the <i>U-Kristu Esihlabelelweni</i> slides. Sol-fa, keys and SDAH numbers are shared with the matching isiXhosa hymn.",fT:"Ezithandwayo",other:"xh",read:"ngesiXhosa"}};
 let bk="xh",H=XH;
 const BK=()=>BOOKS[bk],P=()=>BOOKS[bk].P;
 function useBook(b){if(b===bk)return false;bk=b;H=BOOKS[b].H;cur=-1;lastN=0;const B=BOOKS[b];$("ctl").textContent=B.name;$("cth").textContent=B.cth;$("cen").textContent=B.cen;$("srcx").innerHTML=B.src;$("q").value="";const mx=Math.max(...H.map(h=>parseInt(h.n)));document.querySelectorAll("#jump button").forEach(x=>x.hidden=+x.dataset.n>mx);return true}
@@ -1200,7 +1202,7 @@ function show(n){
   $("hm").innerHTML=[h.key?`Doh is ${h.key}`:"",h.tempo,h.by,h.refs].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
   const ch=h.c?`<div class="ch"><span class="lb">Koras</span>${lines(h.c)}</div>`:"";
   $("hl").innerHTML=h.v.map((v,k)=>`<div class="v"><span class="k">${k+1}.</span><span>${lines(v)}</span></div>${(k===0||st.rep)?ch:""}`).join("");
-  {const ob=BOOKS[BK().other],has=ob.H.some(x=>x.n===h.n),a=$("alt");a.hidden=!has;if(has){a.textContent=BK().read+" →";a.href="#"+ob.P+"hymn-"+h.n}}
+  {const ob=BOOKS[BK().other],has=ob.H.some(x=>x.n===h.n),a=$("alt");a.hidden=!has;if(has){a.textContent=BK().read;a.title=BK().other==="zu"?"Read this hymn in isiZulu / isiNdebele":"Read this hymn in isiXhosa";a.href="#"+ob.P+"hymn-"+h.n}}
   $("hnote").textContent=h.note||(h.c?"":"This hymn has no chorus.");
   const p=H[(i+H.length-1)%H.length],x=H[(i+1)%H.length];
   $("prev").innerHTML=`<small>← ${p.n}</small><b>${esc(p.t)}</b>`;$("prev").onclick=()=>location.hash=P()+"hymn-"+p.n;
