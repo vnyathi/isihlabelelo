@@ -366,7 +366,12 @@ main::before{content:"";position:absolute;top:0;bottom:0;left:-14px;width:14px;z
 .cvl b{white-space:nowrap;font:400 7.4cqw/1.05 "UnifrakturMaguntia","Crimson Pro",serif;background:linear-gradient(178deg,#f7dc8e 0%,#e3b64f 40%,#b9862c 62%,#e9c56a 82%,#c29235 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1.2px 0 rgba(0,0,0,.9))}
 .cvl small{font:600 3.3cqw "Crimson Pro",serif;letter-spacing:.18em;text-transform:uppercase;color:#d9b052}
 .cvl:hover,.cvl:focus-visible{background:linear-gradient(180deg,rgba(255,220,140,.16),rgba(0,0,0,.2));outline:none}
-.cvl:active{transform:scale(.97)}
+.cvl:active{background:rgba(255,215,120,.22)}
+.lid{cursor:pointer}
+#cover.nudge .cvl{animation:cvlN .9s ease-in-out 2}
+#cover.nudge .shelfh{animation:hN .9s ease-in-out 2}
+@keyframes cvlN{50%{background:rgba(255,215,120,.28);box-shadow:0 0 0 2px #f0cf78,0 0 18px rgba(240,200,110,.6)}}
+@keyframes hN{50%{color:#fff3c8;transform:scale(1.06)}}
 .lid .t1{font-size:16cqw;white-space:nowrap}
 .lid .cl{gap:2.6cqw}
 .shelfh{margin:0;color:#e3c98a;font:italic 600 clamp(17px,4.6vw,21px) "Crimson Pro",serif;letter-spacing:.03em;text-align:center}
@@ -1227,7 +1232,8 @@ document.querySelectorAll(".np").forEach(b=>b.onclick=()=>flip(1));
 function bookEl(){return $("book")}
 function openBook(which){if($("cover").classList.contains("going"))return;useBook(which);$("fpt").textContent=BK().name;$("fph").textContent=BK().cth;const b=bookEl(),c=$("cover");c.classList.add("going");b.classList.add("open");setTimeout(()=>b.classList.add("zoom"),900);setTimeout(()=>{fromCover=true;location.hash=P()+"contents"},1350)}
 let fromCover=false;
-document.querySelectorAll(".cvl").forEach(a=>a.onclick=e=>{e.preventDefault();openBook(a.dataset.bk)});
+document.querySelectorAll(".cvl").forEach(a=>{a.addEventListener("pointerdown",e=>{if(e.button===0){e.stopPropagation();openBook(a.dataset.bk)}});a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openBook(a.dataset.bk)})});
+$("lid").addEventListener("click",e=>{if(e.target.closest(".cvl")||$("cover").classList.contains("going"))return;const c=$("cover");c.classList.remove("nudge");void c.offsetWidth;c.classList.add("nudge")});
 $("close").onclick=()=>{location.hash=""};
 $("q").addEventListener("input",()=>{if(location.hash!=="#"+P()+"contents")location.hash=P()+"contents";list();layout($("home"))});
 $("back").onclick=()=>{location.hash=P()+"contents"};
