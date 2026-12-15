@@ -465,6 +465,17 @@ main::before{content:"";position:absolute;top:0;bottom:0;left:-14px;width:14px;z
 .hot:active{background:rgba(255,215,120,.2)}
 #cover.nudge .hot{animation:cvlN .9s ease-in-out 2}
 .book[hidden]{display:none!important}
+/* printed-book hymn page */
+.head .num{font:500 17px "Crimson Pro",Georgia,serif!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)!important}
+.head h2{color:var(--title)}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;margin:12px 0 0!important}
+.meta span{font:400 17px "Crimson Pro",Georgia,serif!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--ink)!important}
+.meta .dot{font-style:normal;color:var(--mute);margin:0 .7em}
+.head::after{content:"";display:block;height:10px;margin:20px auto 4px;width:62%;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent) center/100% 1px no-repeat,radial-gradient(circle,var(--gold) 0 2.4px,transparent 3px) center/14px 10px no-repeat;opacity:.85}
+.v{grid-template-columns:2.4em minmax(0,1fr)!important}
+.v .k{color:var(--title)!important}
+.ch{background:none!important;border:0!important;border-radius:0!important;padding:0 0 0 1.2em!important;margin:6px 0 26px!important;font-style:italic}
+.ch .lb{font:italic 400 .85em "Crimson Pro",Georgia,serif!important;color:var(--ink)!important;margin-bottom:.35em!important}
 </style>
 <script>
 {
@@ -1208,8 +1219,8 @@ function show(n){
   $("hn").textContent="Hymn "+h.n;
   $("ht").textContent=h.t;
   $("he").textContent=h.en;
-  $("hm").innerHTML=[h.key?`Doh is ${h.key}`:"",h.tempo,h.by,h.refs].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
-  const ch=h.c?`<div class="ch"><span class="lb">Koras</span>${lines(h.c)}</div>`:"";
+  $("hm").innerHTML=[h.key?`Doh is ${h.key}`:"",h.tempo,h.by,h.refs].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<i class="dot">·</i>');
+  const ch=h.c?`<div class="ch"><span class="lb">Koras:</span>${lines(h.c)}</div>`:"";
   $("hl").innerHTML=h.v.map((v,k)=>`<div class="v"><span class="k">${k+1}.</span><span>${lines(v)}</span></div>${(k===0||st.rep)?ch:""}`).join("");
   {const ob=BOOKS[BK().other],has=ob.H.some(x=>x.n===h.n),a=$("alt");a.hidden=!has;if(has){a.textContent=BK().read;a.title=BK().other==="zu"?"Read this hymn in isiZulu / isiNdebele":"Read this hymn in isiXhosa";a.href="#"+ob.P+"hymn-"+h.n}}
   $("hnote").textContent=h.note||(h.c?"":"This hymn has no chorus.");
