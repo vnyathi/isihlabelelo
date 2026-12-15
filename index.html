@@ -1264,7 +1264,7 @@ function route(){
   {const b=bookEl();document.querySelectorAll(".book").forEach(x=>x.classList.remove("zoom"));document.querySelectorAll(".si").forEach(x=>x.classList.remove("act"));$("cover").classList.remove("going");pg.classList.remove("enter");if(fromCover&&!cov){void pg.offsetWidth;pg.classList.add("enter")}fromCover=false}
   const wasOpen=!pg.hidden;
   $("cover").hidden=!cov;pg.hidden=cov;
-  if(cov){cur=-1;const b=bookEl();document.querySelectorAll(".book").forEach(x=>{if(x!==b)x.classList.remove("open")});if(wasOpen&&!RM.matches){b.classList.add("open");requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove("open")))}else b.classList.remove("open");window.scrollTo(0,0);return}
+  if(cov){cur=-1;const b=bookEl();document.querySelectorAll(".book").forEach(x=>{if(x!==b)x.classList.remove("open")});b.classList.remove("open");window.scrollTo(0,0);return}
   $("home").hidden=!!ok||isW;$("hymn").hidden=!ok;$("welc").hidden=!isW;
   if(isW){cur=-1;welcome();window.scrollTo(0,0);return}
   window.scrollTo(0,0);
@@ -1298,7 +1298,7 @@ function flip(d){
 document.querySelectorAll(".pp").forEach(b=>b.onclick=()=>flip(-1));
 document.querySelectorAll(".np").forEach(b=>b.onclick=()=>flip(1));
 function bookEl(){return $("book")}
-function openBook(which){if($("cover").classList.contains("going"))return;useBook(which);$("fpt").textContent=BK().name;$("fph").textContent=BK().lang;const b=bookEl(),c=$("cover");c.classList.add("going");b.classList.add("open");setTimeout(()=>b.classList.add("zoom"),900);setTimeout(()=>{fromCover=true;location.hash=P()+"welcome"},1350)}
+function openBook(which){useBook(which);location.hash=P()+"welcome"}
 let fromCover=false;
 document.querySelectorAll(".cvl").forEach(a=>{a.addEventListener("pointerdown",e=>{if(e.button===0){e.stopPropagation();openBook(a.dataset.bk)}});a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openBook(a.dataset.bk)})});
 $("lid").addEventListener("click",e=>{if(e.target.closest(".cvl")||$("cover").classList.contains("going"))return;const c=$("cover");c.classList.remove("nudge");void c.offsetWidth;c.classList.add("nudge")});
